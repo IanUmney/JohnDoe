@@ -413,7 +413,6 @@ class JohnDoe:
         print(self.json())
 
 def main():
-
     JohnDoe().print()
 
 
