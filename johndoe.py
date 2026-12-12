@@ -28,10 +28,8 @@ class JohnDoe:
         self.gender = self.gender(kwargs.get("gender"))  # Must be first as self.name relies on gender (m\f)
         self.name = self.name(kwargs.get("name"))
 
-        if not kwargs.get("dob"):
-            self.date_of_birth = self.date_of_birth(None)
-        else:
-            self.date_of_birth = self.date_of_birth(kwargs.get("dob"))
+        self.date_of_birth = self.date_of_birth(self)
+
         self.car = self.car()
         self.nino = self.nino()
         self.email = self.email()
@@ -155,57 +153,39 @@ class JohnDoe:
             return generated_name
 
     @staticmethod
-    def date_of_birth(dob) -> str:
-        """Assigns JD's date of birth by parsing input or randomly generating.
-
-        Parameters:
-            dob: Date of birth in the format DD/MM/YYYY.
-
-        Raises:
-            ValueError: If the calculated age from input dob is less than 18.
+    def date_of_birth(self) -> dict:
+        """Assigns JD's date of birth by randomly generating a date based on UK age demographics as published
+        by the Office for National Statistics (ONS).
+            https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland
 
         Returns:
-            String: Date of birth in the format DD/MM/YYYY.
-
-        Example:
-            >>> JohnDoe(dob="31/12/1999")
+            String: Date of birth in the format of 'DD/MM/YYYY'.   
         """
+        
+        AGE_WEIGHTS = {
+            "18-19": 0.059138, "20-24": 0.059925, "25-29": 0.065179, "30-34": 0.068439, "35-39": 0.069578, "40-44": 0.066015, "45-49": 0.060371,
+            "50-54": 0.062528, "55-59": 0.066185, "60-64": 0.063488, "65-69": 0.053168, "70-74": 0.044677,
+            "75-79": 0.042485, "80-84": 0.027620, "85-89": 0.016486, "90+": 0.009288
+        }
+        age_range = random.choices(list(AGE_WEIGHTS.keys()), weights=list(AGE_WEIGHTS.values()))[0]
+        min = age_range.split("-")[0]
+        max = age_range.split("-")[1] if "+" not in age_range else 126
 
-        def valid_dob(input_dob):
-            """Checks id the input dob is in the valid format"""
-            pattern = re.compile(r'^\d{2}/\d{2}/\d{4}$')
+        AGE = random.randint(int(min), int(max)) #Generated age
 
-            if pattern.match(input_dob):
-                day, month, year = map(int, input_dob.split('/'))
-                if 1 <= day <= 31 and 1 <= month <= 12:
-                    return True
-            return False
+        curr_year = datetime.now().year
+        curr_month = datetime.now().month
 
-        def calculate_age(birthdate):
-            """Calculates age from birthdate to determine under-age generation"""
-            today = datetime.today()
-            birthdate = datetime.strptime(birthdate, '%d/%m/%Y')
-            age = today.year - birthdate.year - ((today.month, today.day) < (birthdate.month, birthdate.day))
-            return age
+        birth_year = curr_year - AGE
+        birth_month = random.randint(1, curr_month)
+        birth_day = random.randint(1, 28)  # To avoid invalid dates
 
-        def generate_dob():
-            """Generate a random date of birth"""
-            random_day = random.randint(1, 27)
-            random_month = random.randint(1, 11)
-            random_year = random.randint(datetime.now().year - 88, datetime.now().year - 18)
-            date_of_birth = f"{random_month}/{random_day}/{random_year}"
-            return date_of_birth
+        r = {'age': AGE, "dob": f"{birth_day}/{birth_month}/{birth_year}"}
 
-        if dob is None:
-            return generate_dob()
-
-        elif valid_dob(dob):
-            if calculate_age(dob) <= 18:
-                raise ValueError(f"You cannot generate minors! Odep.")  # todo add this to calculate_age()
-            else:
-                return dob
-        else:
-            exit("The date of birth should be in the format of 'DD/MM/YYY'")
+        self.age = AGE
+        self.dob = f"{birth_day}/{birth_month}/{birth_year}"
+        
+        return r
 
     def json(self) -> json:
         """Get the JohnDoe object information to CLI.
@@ -364,6 +344,8 @@ class JohnDoe:
             String: JD's driving license number in correct format.
         """
 
+        dob = self.dob
+
         # The first five characters of the surname
         # (padded with 9s if less than 5 characters)
         if len(self.name.split(" ")[-1].replace("'", "")) < 5:
@@ -375,21 +357,21 @@ class JohnDoe:
 
         # The decade digit from the year of birth
         # (e.g. for 1987 it would be 8)
-        b = str(self.date_of_birth).split("/")[2][2]
+        b = str(dob).split("/")[2][2]
 
         # The month of birth (7th character incremented
         # by 5 if driver is female i.e. 51–62 instead of 01–12)
         if self.gender == "m":
-            c = str(self.date_of_birth).split("/")[1]
+            c = dob.split("/")[1]
         else:
-            c = int(str(self.date_of_birth).split("/")[1]) + 5
+            c = int(dob.split("/")[1]) + 5
 
         # The date within the month of birth
-        d = str(self.date_of_birth).split("/")[0]
+        d = dob.split("/")[0]
 
         # The year digit from the year of birth
         # (e.g. for 1987 it would be 7)
-        e = str(self.date_of_birth).split("/")[2][3]
+        e = dob.split("/")[2][3]
 
         # The first two initials of the first names
         # (padded with a 9 if no middle name)
