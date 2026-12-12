@@ -1,7 +1,6 @@
 import random
 import string
 from pathlib import Path
-from pprint import pprint
 
 
 class Phone:
@@ -102,9 +101,9 @@ class Phone:
         suffix = "".join(str(random.randint(0, 9)) for _ in range(remaining))
         return f"{prefix}{suffix}", provider
 
-    def generate(self, brand: str | None = None, model: str | None = None) -> dict:
-        chosen_brand = brand or random.choice(list(self.TAC_REGISTRY.keys()))
-        chosen_model = model or random.choice(list(self.TAC_REGISTRY[chosen_brand].keys()))
+    def generate(self) -> dict:
+        chosen_brand = random.choice(list(self.TAC_REGISTRY.keys()))
+        chosen_model = random.choice(list(self.TAC_REGISTRY[chosen_brand].keys()))
         tac = self.TAC_REGISTRY[chosen_brand][chosen_model]
         phone_number, provider = self._generate_phone_number()
 
@@ -120,8 +119,3 @@ class Phone:
 
     def generate_batch(self, count: int, brand: str | None = None) -> list[dict]:
         return [self.generate(brand=brand) for _ in range(count)]
-
-
-if __name__ == "__main__":
-    generator = PhoneGenerator("./src/mobile_numbers.txt")
-    pprint(generator.generate())
