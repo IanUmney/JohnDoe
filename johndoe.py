@@ -1,12 +1,12 @@
-from src import national_identity_card as nic
+# from src import national_identity_card as nic
 from datetime import datetime
-import driving_license
-from src import nino
+# import driving_license
+# from src import nino
 import argparse
 import random
 import string
 import json
-import bank
+# import bank
 import re
 
 
@@ -32,7 +32,6 @@ class JohnDoe:
             self.date_of_birth = self.date_of_birth(None)
         else:
             self.date_of_birth = self.date_of_birth(kwargs.get("dob"))
-
         self.car = self.car()
         self.nino = self.nino()
         self.email = self.email()
@@ -42,7 +41,8 @@ class JohnDoe:
         self.mobile_number = self.mobile_number()
         self.driving_license = self.driving_license()
         if kwargs.get("docs"):
-            self.document()
+            # self.document()
+            pass
         if kwargs.get("print"):
             self.print()
 
@@ -335,8 +335,9 @@ class JohnDoe:
         # Concatenate random 10-digit number to complete card
         number = number + str(random.randint(0o000_0000_00, 9999_9999_99))
 
-        # Random expiry date
-        expiry_date = str(random.randint(1, 12)) + "/" + str(random.randint(22, 32))
+        # Random expiry date 1-5 years in the future
+        current_year = datetime.now().year
+        expiry_date = str(random.randint(1, 12)) + "/" + str(random.randint(current_year + 1, current_year + 5))
 
         # Random CVV
         cvv = str(random.randint(123, 987))
@@ -473,35 +474,35 @@ class JohnDoe:
 
         return "{}.{}.{}.{}".format(ip1, ip2, ip3, ip4)
 
-    def document(self) -> None:
-        """Generate and show Jd's identity documents by calling the generate() function of the respective classes.
+    # def document(self) -> None:
+    #     """Generate and show Jd's identity documents by calling the generate() function of the respective classes.
 
-        Returns:
-            None: Upon success the generated cards will automatically open.
-        """
-        ident_card = nic.NationalIdentityCard(forename=self.name.split(" ")[0],
-                                              surname=self.name.split(" ")[1],
-                                              date_of_birth=self.date_of_birth,
-                                              gender=self.gender,
-                                              place_of_birth=self.address["area"])
+    #     Returns:
+    #         None: Upon success the generated cards will automatically open.
+    #     """
+    #     # ident_card = nic.NationalIdentityCard(forename=self.name.split(" ")[0],
+    #     #                                       surname=self.name.split(" ")[1],
+    #     #                                       date_of_birth=self.date_of_birth,
+    #     #                                       gender=self.gender,
+    #     #                                       place_of_birth=self.address["area"])
 
-        dl = driving_license.DrivingLicense(forename=self.name.split(" ")[0],
-                                            surname=self.name.split(" ")[1],
-                                            date_of_birth=self.date_of_birth,
-                                            place_of_birth=self.address["area"],
-                                            gender=self.gender,
-                                            dvla_number=self.driving_license,
-                                            address=f"{self.address['house_number']} {self.address['street']}\n"
-                                                    f"{self.address['area']} {self.address['postcode']}")
+    #     dl = driving_license.DrivingLicense(forename=self.name.split(" ")[0],
+    #                                         surname=self.name.split(" ")[1],
+    #                                         date_of_birth=self.date_of_birth,
+    #                                         place_of_birth=self.address["area"],
+    #                                         gender=self.gender,
+    #                                         dvla_number=self.driving_license,
+    #                                         address=f"{self.address['house_number']} {self.address['street']}\n"
+    #                                                 f"{self.address['area']} {self.address['postcode']}")
 
-        bank_card = bank.Bank(name=self.name, cc_number=self.banking["card_number"], expiry=self.banking["expiry_date"])
+    #     bank_card = bank.Bank(name=self.name, cc_number=self.banking["card_number"], expiry=self.banking["expiry_date"])
 
-        nin = nino.Nino(self.name, self.nino)
+    #     nin = nino.Nino(self.name, self.nino)
 
-        nin.generate_card()  # Generate national insurance card
-        dl.generate_card()  # Generate driving license
-        ident_card.generate_card()  # generate national identity card
-        bank_card.generate()
+    #     nin.generate_card()  # Generate national insurance card
+    #     dl.generate_card()  # Generate driving license
+    #     ident_card.generate_card()  # generate national identity card
+    #     bank_card.generate()
 
     def print(self) -> None:
         """Prints JD's information to the console.
@@ -523,7 +524,7 @@ def main():
     arguments = parser.parse_args()
     args_dict = vars(arguments)
 
-    JohnDoe(**args_dict)
+    JohnDoe(**args_dict).print()
 
 
 if __name__ == "__main__":
