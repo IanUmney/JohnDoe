@@ -8,7 +8,10 @@ import string
 import json
 # import bank
 import re
+from src import devices
 
+# phone = phone.Phone().generate()
+# exit(phone.get("phone_number"))
 
 class JohnDoe:
 
@@ -30,13 +33,15 @@ class JohnDoe:
 
         self.date_of_birth = self.date_of_birth(self)
 
+        # self.phone(self)
+        self.phone = devices.Phone().generate()
+
         self.car = self.car()
         self.nino = self.nino()
         self.email = self.email()
         self.address = self.address()
         self.banking = self.banking_info()
         self.ip_address = self.ip_address()
-        self.mobile_number = self.mobile_number()
         self.driving_license = self.driving_license()
         if kwargs.get("docs"):
             # self.document()
@@ -195,31 +200,6 @@ class JohnDoe:
         """
         return json.dumps(self.__dict__, indent=4)
 
-    @staticmethod
-    def mobile_number() -> dict:
-        """Assigns JD's mobile phone information based on accurate data.
-
-        The phone number "07" and then 9 randomly generated numbers.
-        The provider is a random choice of UK providers.
-
-        Returns:
-            Dictionary: Randomly generated phone number and random provider from list.
-        """
-        with open(f"./src/mobile_numbers.txt", "r") as file:
-            # Get random line from number file
-            random_line = random.choice(file.readlines())
-
-            # Get random number prefix
-            number = random_line.split(" ")[0]
-
-            # Add suffix to genuine number prefix
-            while len(number) < 11:
-                number += str(random.randint(0, 9))
-
-            # Get provider associated with number prefix
-            provider = " ".join(random_line.strip().split(" ")[1:])
-
-        return {"number": number, "provider": provider}
 
     @staticmethod
     def nino() -> str:
