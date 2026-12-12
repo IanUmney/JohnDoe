@@ -1,17 +1,11 @@
-# from src import national_identity_card as nic
 from datetime import datetime
-# import driving_license
-# from src import nino
 import argparse
 import random
 import string
 import json
-# import bank
 import re
 from src import devices
 
-# phone = phone.Phone().generate()
-# exit(phone.get("phone_number"))
 
 class JohnDoe:
 
@@ -30,12 +24,8 @@ class JohnDoe:
 
         self.gender = self.gender()  # Must be first as self.name relies on gender (m\f)
         self.name = self.name()
-
         self.date_of_birth = self.date_of_birth(self)
-
-        # self.phone(self)
         self.phone = devices.Phone().generate()
-
         self.car = self.car()
         self.nino = self.nino()
         self.email = self.email()
@@ -148,7 +138,6 @@ class JohnDoe:
             Json: Takes JD's __dict__ and converts to Json with indent for readability.
         """
         return json.dumps(self.__dict__, indent=4)
-
 
     @staticmethod
     def nino() -> str:
