@@ -15,7 +15,7 @@ from src import devices
 
 class JohnDoe:
 
-    def __init__(self, **kwargs):
+    def __init__(self):
         """Initialize a JohnDoe object with optional parameters.
 
         Returns:
@@ -28,8 +28,8 @@ class JohnDoe:
         - docs (bool): Whether to generate identity documents.
          """
 
-        self.gender = self.gender(kwargs.get("gender"))  # Must be first as self.name relies on gender (m\f)
-        self.name = self.name(kwargs.get("name"))
+        self.gender = self.gender()  # Must be first as self.name relies on gender (m\f)
+        self.name = self.name()
 
         self.date_of_birth = self.date_of_birth(self)
 
@@ -43,11 +43,6 @@ class JohnDoe:
         self.banking = self.banking_info()
         self.ip_address = self.ip_address()
         self.driving_license = self.driving_license()
-        if kwargs.get("docs"):
-            # self.document()
-            pass
-        if kwargs.get("print"):
-            self.print()
 
     @staticmethod
     def car() -> dict:
@@ -77,48 +72,18 @@ class JohnDoe:
         return {"number_plate": number_plate()}
 
     @staticmethod
-    def gender(gender):
-        """Assigns JD's gender by either parsing input or randomly generating.
-
-        Parameters:
-            gender: Must be either 'male' or 'female', or 'None' to generate random gender.
-
-        Returns:
-            String: 0th index of 'male' or 'female'.
-
-        Note:
-            gender should be expressly be given when a name has been given otherwise the gender may not match the name.
+    def gender():
         """
-
-        if gender is not None and gender[0].lower() in ["m", "f"]:
-            return gender[0].lower()
-
-        elif gender is not None:
-            exit("Gender must be '[m]ale' or '[f]emale'.")
-
+        Assign JD's gender by randomly generating one.
+        """
+        _rand_int = random.randint(1, 999)
+        if _rand_int % 2 == 0:
+            return "male"
         else:
-            randint = random.randint(1, 999)
+            return "female"
 
-            if randint % 2 == 0:
-                return "m"
-            else:
-                return "f"
-
-    def name(self, name) -> str:
-        """Assigns JD's name by parsing input or randomly generating one.
-
-        If no name is given, a random first name is chosen based on JD's gender and a random surname is chose.
-        If only one name is given it is treated as a forename and a random surname is generated.
-        If both names are given, they are used as the full name.
-
-        Parameters:
-            name: In the format of 'FIRST LAST'.
-
-        Returns:
-            String: 'FirstName LastName'.
-
-        Examples:
-            >>> JohnDoe(name="John Doe")
+    def name(self) -> str:
+        """Generates Doe's name based on gender and random choice of first and last names.
         """
 
         def random_firstname():
@@ -138,24 +103,8 @@ class JohnDoe:
                 _line = surname_file.readlines()
                 _random_surname = random.choice(_line).strip()
                 return _random_surname
-
-        if name is not None:
-            if len(name.split()) == 1:
-                generated_surname = random_surname()
-                return f"{name.capitalize()} {generated_surname}"
-
-            elif len(name.split()) == 2:
-                first = name.split()[0].capitalize()
-                second = name.split()[1].capitalize()
-                name = f"{first} {second}"
-                return name
-
-            elif len(name.split()) >= 3:
-                exit("The name can only contain first and last name.")
-
-        else:
-            generated_name = f"{random_firstname()} {random_surname()}"
-            return generated_name
+        generated_name = f"{random_firstname()} {random_surname()}"
+        return generated_name
 
     @staticmethod
     def date_of_birth(self) -> dict:
@@ -474,19 +423,9 @@ class JohnDoe:
         """
         print(self.json())
 
-
 def main():
-    parser = argparse.ArgumentParser(description="Generate PII for testing environments")
-    parser.add_argument("--name", type=str, help="Name (first last)")
-    parser.add_argument("--dob", type=str, help="Date of birth (DD/MM/YY)")
-    parser.add_argument("--gender", help="Gender (m/f)")
-    parser.add_argument("--docs", action="store_true", help="Generate identity documents")
-    parser.add_argument("--print", action="store_true", help="Print output to console")
 
-    arguments = parser.parse_args()
-    args_dict = vars(arguments)
-
-    JohnDoe(**args_dict).print()
+    JohnDoe().print()
 
 
 if __name__ == "__main__":
