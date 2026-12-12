@@ -335,8 +335,9 @@ class JohnDoe:
         # Concatenate random 10-digit number to complete card
         number = number + str(random.randint(0o000_0000_00, 9999_9999_99))
 
-        # Random expiry date
-        expiry_date = str(random.randint(1, 12)) + "/" + str(random.randint(22, 32))
+        # Random expiry date 1-5 years in the future
+        current_year = datetime.now().year
+        expiry_date = str(random.randint(1, 12)) + "/" + str(random.randint(current_year + 1, current_year + 5))
 
         # Random CVV
         cvv = str(random.randint(123, 987))
