@@ -5,9 +5,11 @@ from pathlib import Path
 
 class Phone:
     """
-    Generates realistic mock phone data, including brand, model, Luhn-valid IMEI,
-    locally administered MAC address, manufacturer-specific serial number,
-    and phone number with an associated provider.
+    Generates phone data including phone number, provider, brand, model, IMEI, MAC address, and serial number.
+    The phone number is generated based on a list of UK mobile prefixes and providers read from a text file. 
+    The IMEI is generated using the TAC (Type Allocation Code) for the chosen brand and model. 
+    The MAC address is generated randomly
+    The serial number is generated based on the brand    
     """
 
     ALPHANUM = string.ascii_uppercase + string.digits
@@ -47,11 +49,24 @@ class Phone:
             for line in file:
                 parts = line.strip().split(" ")
                 if parts and parts[0]:
+                    """
+                    The prefix is overridden to 077009 to iliminate the potential for generating a real phone number. 
+                    There are no providers which use this prefix, so it is safe to use for testing purposes.
+                    The overridden value comes from a list of real UK mobile prefixes and providers. 
+                    Prefixes are typically 5-6 digits long and are used to identify the mobile network operator.
+                    The rest of number is randomly generated. 
+                    """
                     # prefix = parts[0]
                     prefix = "077009"
                     provider = " ".join(parts[1:])
                     entries.append((prefix, provider))
         return entries
+
+    def _generate_phone_number(self) -> tuple[str, str]:
+            prefix, provider = random.choice(self._prefixes)
+            remaining = max(0, 11 - len(prefix))
+            suffix = "".join(str(random.randint(0, 9)) for _ in range(remaining))
+            return f"{prefix}{suffix}", provider
 
     def _generate_serial(self, brand: str) -> str | None:
         if brand == "Apple":
@@ -96,12 +111,6 @@ class Phone:
         mac_bytes[0] = (mac_bytes[0] & 0xFE) | 0x02
         return separator.join(f"{b:02X}" for b in mac_bytes)
 
-    def _generate_phone_number(self) -> tuple[str, str]:
-        prefix, provider = random.choice(self._prefixes)
-        remaining = max(0, 11 - len(prefix))
-        suffix = "".join(str(random.randint(0, 9)) for _ in range(remaining))
-        return f"{prefix}{suffix}", provider
-
     def generate(self) -> dict:
         chosen_brand = random.choice(list(self.TAC_REGISTRY.keys()))
         chosen_model = random.choice(list(self.TAC_REGISTRY[chosen_brand].keys()))
@@ -109,13 +118,13 @@ class Phone:
         phone_number, provider = self._generate_phone_number()
 
         return {
+            "phone_number": phone_number,
+            "provider": provider,
             "brand": chosen_brand,
             "model": chosen_model,
             "imei": self._generate_imei(tac),
             "mac_address": self._generate_mac(),
-            "serial_number": self._generate_serial(chosen_brand),
-            "phone_number": phone_number,
-            "provider": provider,
+            "serial_number": self._generate_serial(chosen_brand)
         }
 
     def generate_batch(self, count: int, brand: str | None = None) -> list[dict]:
@@ -163,3 +172,5 @@ class IP_ADDRESS:
 
         return "{}.{}.{}.{}".format(ip1, ip2, ip3, ip4)
 
+if __name__ == "__main__":
+    print(Phone().generate())
