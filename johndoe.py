@@ -24,7 +24,7 @@ class JohnDoe:
 
         self.gender = self.gender()  # Must be first as self.name relies on gender (m\f)
         self.name = self.name()
-        self.date_of_birth = self.date_of_birth(self)
+        self.birth = self.date_of_birth(self)
         self.phone = devices.Phone().generate()
         self.ip = devices.IP_ADDRESS().generate_random_ip()
         self.car = self.car()
@@ -32,7 +32,6 @@ class JohnDoe:
         self.email = self.email()
         self.address = self.address()
         self.banking = self.banking_info()
-        self.ip_address = self.ip_address()
         self.driving_license = self.driving_license()
 
     @staticmethod
@@ -126,9 +125,6 @@ class JohnDoe:
         birth_day = random.randint(1, 28)  # To avoid invalid dates
 
         r = {'age': AGE, "dob": f"{birth_day}/{birth_month}/{birth_year}"}
-
-        self.age = AGE
-        self.dob = f"{birth_day}/{birth_month}/{birth_year}"
         
         return r
 
@@ -263,7 +259,7 @@ class JohnDoe:
             String: JD's driving license number in correct format.
         """
 
-        dob = self.dob
+        dob = self.birth['dob']  # Get JD's date of birth
 
         # The first five characters of the surname
         # (padded with 9s if less than 5 characters)
