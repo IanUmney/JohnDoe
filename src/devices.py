@@ -119,3 +119,46 @@ class Phone:
 
     def generate_batch(self, count: int, brand: str | None = None) -> list[dict]:
         return [self.generate(brand=brand) for _ in range(count)]
+
+
+class IP_ADDRESS:
+    """
+    Generates random IPv4 addresses based on UK IP blocks.
+    The genuine UK IP blocks are stored in CSV format with each line containing a start and end IP of genuine UK IP blocks. 
+    The class reads the CSV file, converts the IPs to integers, and generates random IPs within those ranges.
+    """
+
+    def __init__(self):
+        self.ip_address = self.generate_random_ip()
+
+    def generate_random_ip(self) -> str:
+        # Get random line from IP csv file
+        with open(f"src/addresses/ip_address.csv") as f:
+            ip_range = next(f)
+            for num, aline in enumerate(f, 2):
+                if random.randrange(num):
+                    continue
+                ip_range = aline.strip("\n")
+
+        # Get start of IP block
+        ip_start = ip_range.split(",")[0]
+        so1 = int(ip_start.split(".")[0])
+        so2 = int(ip_start.split(".")[1])
+        so3 = int(ip_start.split(".")[2])
+        so4 = int(ip_start.split(".")[3])
+
+        # Get end of IP block
+        ip_end = ip_range.split(",")[1]
+        eo1 = int(ip_end.split(".")[0])
+        eo2 = int(ip_end.split(".")[1])
+        eo3 = int(ip_end.split(".")[2])
+        eo4 = int(ip_end.split(".")[3])
+
+        # Generate random IP in block
+        ip1 = random.randint(so1, eo1)
+        ip2 = random.randint(so2, eo2)
+        ip3 = random.randint(so3, eo3)
+        ip4 = random.randint(so4, eo4)
+
+        return "{}.{}.{}.{}".format(ip1, ip2, ip3, ip4)
+

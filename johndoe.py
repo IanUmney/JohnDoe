@@ -26,6 +26,7 @@ class JohnDoe:
         self.name = self.name()
         self.date_of_birth = self.date_of_birth(self)
         self.phone = devices.Phone().generate()
+        self.ip = devices.IP_ADDRESS().generate_random_ip()
         self.car = self.car()
         self.nino = self.nino()
         self.email = self.email()
@@ -334,45 +335,45 @@ class JohnDoe:
 
         return email
 
-    @staticmethod
-    def ip_address() -> str:
-        """Generate JD's IP address from UK IP blocks.
+    # @staticmethod
+    # def ip_address() -> str:
+    #     """Generate JD's IP address from UK IP blocks.
 
-        A random line is chosen and a minimum and maximum IP address block is used to generate the IP.
+    #     A random line is chosen and a minimum and maximum IP address block is used to generate the IP.
 
-        Returns:
-            String: 123.123.123.123
-        """
+    #     Returns:
+    #         String: 123.123.123.123
+    #     """
 
-        # Get random line from IP csv file
-        with open(f"src/addresses/ip_address.csv") as f:
-            ip_range = next(f)
-            for num, aline in enumerate(f, 2):
-                if random.randrange(num):
-                    continue
-                ip_range = aline.strip("\n")
+    #     # Get random line from IP csv file
+    #     with open(f"src/addresses/ip_address.csv") as f:
+    #         ip_range = next(f)
+    #         for num, aline in enumerate(f, 2):
+    #             if random.randrange(num):
+    #                 continue
+    #             ip_range = aline.strip("\n")
 
-        # Get start of IP block
-        ip_start = ip_range.split(",")[0]
-        so1 = int(ip_start.split(".")[0])
-        so2 = int(ip_start.split(".")[1])
-        so3 = int(ip_start.split(".")[2])
-        so4 = int(ip_start.split(".")[3])
+    #     # Get start of IP block
+    #     ip_start = ip_range.split(",")[0]
+    #     so1 = int(ip_start.split(".")[0])
+    #     so2 = int(ip_start.split(".")[1])
+    #     so3 = int(ip_start.split(".")[2])
+    #     so4 = int(ip_start.split(".")[3])
 
-        # Get end of IP block
-        ip_end = ip_range.split(",")[1]
-        eo1 = int(ip_end.split(".")[0])
-        eo2 = int(ip_end.split(".")[1])
-        eo3 = int(ip_end.split(".")[2])
-        eo4 = int(ip_end.split(".")[3])
+    #     # Get end of IP block
+    #     ip_end = ip_range.split(",")[1]
+    #     eo1 = int(ip_end.split(".")[0])
+    #     eo2 = int(ip_end.split(".")[1])
+    #     eo3 = int(ip_end.split(".")[2])
+    #     eo4 = int(ip_end.split(".")[3])
 
-        # Generate random IP in block
-        ip1 = random.randint(so1, eo1)
-        ip2 = random.randint(so2, eo2)
-        ip3 = random.randint(so3, eo3)
-        ip4 = random.randint(so4, eo4)
+    #     # Generate random IP in block
+    #     ip1 = random.randint(so1, eo1)
+    #     ip2 = random.randint(so2, eo2)
+    #     ip3 = random.randint(so3, eo3)
+    #     ip4 = random.randint(so4, eo4)
 
-        return "{}.{}.{}.{}".format(ip1, ip2, ip3, ip4)
+    #     return "{}.{}.{}.{}".format(ip1, ip2, ip3, ip4)
 
     # def document(self) -> None:
     #     """Generate and show Jd's identity documents by calling the generate() function of the respective classes.
