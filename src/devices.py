@@ -47,7 +47,8 @@ class Phone:
             for line in file:
                 parts = line.strip().split(" ")
                 if parts and parts[0]:
-                    prefix = parts[0]
+                    # prefix = parts[0]
+                    prefix = "077009"
                     provider = " ".join(parts[1:])
                     entries.append((prefix, provider))
         return entries
