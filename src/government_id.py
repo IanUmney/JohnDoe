@@ -2,7 +2,7 @@ import random, string, datetime
 
 ALPHANUM = string.ascii_uppercase + string.digits
 
-class GovernmentID:
+class GOV_ID:
     def __init__(self, name, birth, gender):
         self.name = name
         self.birth = birth
@@ -82,6 +82,10 @@ class GovernmentID:
 
         return "{}{}{}{}{}{}{}{} {}".format(a.upper(), b, c, d, e, f, g, h, i)
 
-    
-gov_id = GovernmentID(name="Ian Thomas Umney", birth="24/11/1993", gender="m")
-print(gov_id.__dict__)
+    def generate(self) -> dict:
+        return {
+            "nino": self.nino,
+            "passport": self.passport,
+            "nhs_number": self.nhs_number,
+            "driving_license": self.driving_license
+        }

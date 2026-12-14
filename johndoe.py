@@ -4,7 +4,8 @@ import random
 import string
 import json
 import re
-from src import devices
+from src import devices, government_id, banking
+import sys
 
 
 class JohnDoe:
@@ -25,14 +26,14 @@ class JohnDoe:
         self.gender = self.gender()  # Must be first as self.name relies on gender (m\f)
         self.name = self.name()
         self.birth = self.date_of_birth(self)
-        self.phone = devices.Phone().generate()
-        self.ip = devices.IP_ADDRESS().generate_random_ip()
+        self.devices = devices.Phone().generate()
         self.car = self.car()
-        self.nino = self.nino()
         self.address = self.address()
-        self.banking = self.banking_info()
-        self.driving_license = self.driving_license()
-
+        self.banking = banking.Banking().account_info
+        # self.banking = self.banking_info()
+        self.gov_id = government_id.GOV_ID(
+            name=self.name, birth=self.birth['dob'], gender=self.gender).generate()
+        
     @staticmethod
     def car() -> dict:
         """Generates car information for JD.
@@ -72,26 +73,19 @@ class JohnDoe:
             return "female"
 
     def name(self) -> str:
-        """Generates Doe's name based on gender and random choice of first and last names.
-        """
-
+        """Generates Doe's name based on gender and random choice of first and last names."""
         def random_firstname():
-            """Choose random firstname based on JD's gender.
-            The names are stored in f.txt or m.txt. They are a list of popular UK male/female names.
-            """
             with open(f"./src/names/{self.gender}.txt") as forename_file:
                 _line = forename_file.readlines()
                 _random_firstname = random.choice(_line).strip()
                 return _random_firstname
 
         def random_surname():
-            """Choose random surname from surnames.txt.
-            The file is a list of popular UK surnames.
-            """
             with open(f"./src/names/surnames.txt") as surname_file:
                 _line = surname_file.readlines()
                 _random_surname = random.choice(_line).strip()
                 return _random_surname
+            
         generated_name = f"{random_firstname()} {random_surname()}"
         return generated_name
 
@@ -136,21 +130,6 @@ class JohnDoe:
         return json.dumps(self.__dict__, indent=4)
 
     @staticmethod
-    def nino() -> str:
-        # todo Add temp prefixes from https://www.gov.uk/hmrc-internal-manuals/national-insurance-manual/nim39110
-        """Assign JD's national insurance number with format QQ 12 34 56 C.
-
-        Returns:
-            String: Randomly generated letters and numbers in correct format.
-        """
-
-        # random ascii char
-        _rac = lambda: random.choice(string.ascii_uppercase)
-        _random_int = lambda: random.randint(10, 99)
-
-        return f"{_rac()}{_rac()} {_random_int()} {_random_int()} {_random_int()} {_rac()}"
-
-    @staticmethod
     def address() -> dict:
         """Assign JD's address by random choice and generation.
 
@@ -186,170 +165,12 @@ class JohnDoe:
                 "postcode": postcode
                 }
 
-    @staticmethod
-    def banking_info() -> dict:
-        """Generate JD's banking information.
-
-        Sortcode:       Random from list of UK banks
-        Bank:           Based on sortcode
-        Account Number: Randomly generated
-        Card number:    Accurate initial Randomly generated
-        Provider:       Based on card number's first 6 digits
-        Expiry date:    Randomly generated
-        CVV:            Randomly Generated
-
-        Returns:
-            Dictionary: Containing banking information.
-        """
-        def account_details() -> dict:
-            """Gets a random line from file to use for generation."""
-
-            with open("src/bank/sortcodes.txt", "r") as f:
-                lines = f.readlines()
-                l = random.choice(lines)
-
-                sort = l.split("\t")[0]
-                _sort_code = f"{sort[0:2]}-{sort[2:4]}-{sort[4:6]}"
-
-                _bank = l.split("\t")[1].strip("\n")
-
-                _account_number = random.randint(12345678, 87654321)
-
-                return {"sort_code": _sort_code,
-                        "account_number": _account_number,
-                        "bank": _bank}
-
-        # Get genuine card number and provider
-        with open(f"./src/bank/cards.txt", "r") as file:
-            rl = file.readlines()
-            for x in rl:
-                number = x.split(" ")[0].strip()
-                provider = x.split(" ")[1].strip()
-
-        # Concatenate random 10-digit number to complete card
-        number = number + str(random.randint(0o000_0000_00, 9999_9999_99))
-
-        # Random expiry date 1-5 years in the future
-        current_year = datetime.now().year
-        expiry_date = str(random.randint(1, 12)) + "/" + str(random.randint(current_year + 1, current_year + 5))
-
-        # Random CVV
-        cvv = str(random.randint(123, 987))
-
-        account_number = account_details()["account_number"]
-        sort_code = account_details()["sort_code"]
-        bank = account_details()["bank"]
-
-        return {"bank": bank,
-                "sort_code": sort_code,
-                "account_number": account_number,
-                "card_number": f"{number[:4]} {number[4:8]} {number[8:12]} {number[12:16]}",
-                "provider": provider,
-                "expiry_date": expiry_date,
-                "cvv": cvv
-                }
-
-    def driving_license(self) -> str:
-        """Generates JD's driving license number in accurate format.
-
-        Uses JD's gender, name, date of birth, and randomly generated characters.
-
-        Returns:
-            String: JD's driving license number in correct format.
-        """
-
-        dob = self.birth['dob']  # Get JD's date of birth
-
-        # The first five characters of the surname
-        # (padded with 9s if less than 5 characters)
-        if len(self.name.split(" ")[-1].replace("'", "")) < 5:
-            a = self.name.split(" ")[-1][:5].lower()
-            while len(a) < 5:
-                a += "9"
-        else:
-            a = self.name.split(" ")[-1][:5].lower()
-
-        # The decade digit from the year of birth
-        # (e.g. for 1987 it would be 8)
-        b = str(dob).split("/")[2][2]
-
-        # The month of birth (7th character incremented
-        # by 5 if driver is female i.e. 51–62 instead of 01–12)
-        if self.gender == "m":
-            c = dob.split("/")[1]
-        else:
-            c = int(dob.split("/")[1]) + 5
-
-        # The date within the month of birth
-        d = dob.split("/")[0]
-
-        # The year digit from the year of birth
-        # (e.g. for 1987 it would be 7)
-        e = dob.split("/")[2][3]
-
-        # The first two initials of the first names
-        # (padded with a 9 if no middle name)
-        if len(self.name.split(" ")) >= 3:
-            f_a = self.name.split(" ")[0][0]
-            f_b = self.name.split(" ")[1][0]
-            f = f_a + f_b
-        else:
-            f = "9"
-
-        # Arbitrary digit – usually 9, but decremented to
-        # differentiate drivers with the first 13 characters in common
-        g = "9"  # todo make this dynamic (as above with db)
-
-        # Two computer check digits
-        h = f"{random.choice(string.ascii_uppercase)}" \
-            f"{random.choice(string.ascii_uppercase)}"
-
-        # Appended, two digits representing the licence issue, which increases
-        # by 1 for each licence issued
-        i = f"{random.randint(1, 9)}"
-
-        return "{}{}{}{}{}{}{}{} {}".format(a.upper(), b, c, d, e, f, g, h, i)
-
-    # def document(self) -> None:
-    #     """Generate and show Jd's identity documents by calling the generate() function of the respective classes.
-
-    #     Returns:
-    #         None: Upon success the generated cards will automatically open.
-    #     """
-    #     # ident_card = nic.NationalIdentityCard(forename=self.name.split(" ")[0],
-    #     #                                       surname=self.name.split(" ")[1],
-    #     #                                       date_of_birth=self.date_of_birth,
-    #     #                                       gender=self.gender,
-    #     #                                       place_of_birth=self.address["area"])
-
-    #     dl = driving_license.DrivingLicense(forename=self.name.split(" ")[0],
-    #                                         surname=self.name.split(" ")[1],
-    #                                         date_of_birth=self.date_of_birth,
-    #                                         place_of_birth=self.address["area"],
-    #                                         gender=self.gender,
-    #                                         dvla_number=self.driving_license,
-    #                                         address=f"{self.address['house_number']} {self.address['street']}\n"
-    #                                                 f"{self.address['area']} {self.address['postcode']}")
-
-    #     bank_card = bank.Bank(name=self.name, cc_number=self.banking["card_number"], expiry=self.banking["expiry_date"])
-
-    #     nin = nino.Nino(self.name, self.nino)
-
-    #     nin.generate_card()  # Generate national insurance card
-    #     dl.generate_card()  # Generate driving license
-    #     ident_card.generate_card()  # generate national identity card
-    #     bank_card.generate()
-
-    def print(self) -> None:
-        """Prints JD's information to the console.
-
-        Returns:
-            None: Prints self.__dict__ as json.
-        """
-        print(self.json())
+    def generate(self) -> dict:
+        return self.__dict__
 
 def main():
-    JohnDoe().print()
+    jd = JohnDoe()
+    print(jd.json())
 
 
 if __name__ == "__main__":
