@@ -5,7 +5,9 @@ import string
 import json
 import re
 from src import devices, government_id, banking
+from src import car as vehicle
 import sys
+
 
 
 class JohnDoe:
@@ -27,39 +29,11 @@ class JohnDoe:
         self.name = self.name()
         self.birth = self.date_of_birth(self)
         self.devices = devices.Phone().generate()
-        self.car = self.car()
         self.address = self.address()
+        self.car = vehicle.Car(self.address['postcode']).generate()
         self.banking = banking.Banking().account_info
-        # self.banking = self.banking_info()
         self.gov_id = government_id.GOV_ID(
-            name=self.name, birth=self.birth['dob'], gender=self.gender).generate()
-        
-    @staticmethod
-    def car() -> dict:
-        """Generates car information for JD.
-
-        Returns:
-            Dictionary: associated information for vehicle.
-        """
-
-        def number_plate():
-            """Generate random number plate of UK format AB01 23C.
-
-            Returns:
-                String: Random letters and numbers.
-            """
-            letters = string.ascii_letters
-            digits = string.digits
-
-            two_letters = random.choices(letters.upper(), k=2)
-            two_numbers = random.choices(digits, k=2)
-            space = " "
-            three_letters = random.choices(letters.upper(), k=3)
-
-            random_string = "".join(two_letters + two_numbers + [space] + three_letters)
-            return random_string
-
-        return {"number_plate": number_plate()}
+        name=self.name, birth=self.birth['dob'], gender=self.gender).generate()
 
     @staticmethod
     def gender():
