@@ -28,13 +28,13 @@ class JohnDoe:
 
         self.gender = self.gender()  # Must be first as self.name relies on gender (m\f)
         self.name = self.name()
-        self.birth = self.date_of_birth(self)
+        self.dob = self.dob(self)
         self.phone = devices.Phone().generate()
         self.address = self.address()
         self.car = vehicle.Car(self.address['postcode']).generate()
         self.banking = banking.Banking().account_info
         self.gov_id = government_id.GOV_ID(
-        name=self.name, birth=self.birth['dob'], gender=self.gender).generate()
+        name=self.name, birth=self.dob['dob'], gender=self.gender).generate()
 
     @staticmethod
     def gender():
@@ -55,17 +55,21 @@ class JohnDoe:
                 _random_firstname = random.choice(_line).strip()
                 return _random_firstname
 
+        def random_initial():
+            i = random.choice(string.ascii_uppercase)
+            return i
+
         def random_surname():
             with open(f"./src/names/surnames.txt") as surname_file:
                 _line = surname_file.readlines()
                 _random_surname = random.choice(_line).strip()
                 return _random_surname
             
-        generated_name = f"{random_firstname()} {random_surname()}"
+        generated_name = f"{random_firstname()} {random_initial()} {random_surname()}"
         return generated_name
 
     @staticmethod
-    def date_of_birth(self) -> dict:
+    def dob(self) -> dict:
         """Assigns JD's date of birth by randomly generating a date based on UK age demographics as published
         by the Office for National Statistics (ONS).
             https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/populationestimatesforukenglandandwalesscotlandandnorthernireland
@@ -153,14 +157,14 @@ class JohnDoe:
         """
 
         # Define CSV file name
-        file_name = f"johndoe_{datetime.now().strftime('%d/%m/%y_%H:%M')} (x generations).csv" #UPDATE TO self.generations when implemented
+        file_name = f"johndoe_{datetime.now().strftime('%d-%m-%y_%H:%M')} (x generations).csv" #UPDATE TO self.generations when implemented
 
         # Prepare data for CSV
         data = {
             "Name": self.name,
             "Gender": self.gender,
-            "Age": self.birth['age'],
-            "Date of Birth": self.birth['dob'],
+            "Age": self.dob['age'],
+            "Date of Birth": self.dob['dob'],
             "Phone Number": self.phone['phone_number'],
             "Phone Provider": self.phone['provider'],
             "Address": f"{self.address['house_number']} {self.address['street']}, {self.address['area']}, {self.address['postcode']}",
