@@ -7,6 +7,7 @@ import re
 from src import devices, government_id, banking
 from src import car as vehicle
 import sys
+import csv
 
 
 
@@ -28,7 +29,7 @@ class JohnDoe:
         self.gender = self.gender()  # Must be first as self.name relies on gender (m\f)
         self.name = self.name()
         self.birth = self.date_of_birth(self)
-        self.devices = devices.Phone().generate()
+        self.phone = devices.Phone().generate()
         self.address = self.address()
         self.car = vehicle.Car(self.address['postcode']).generate()
         self.banking = banking.Banking().account_info
@@ -95,14 +96,6 @@ class JohnDoe:
         
         return r
 
-    def json(self) -> json:
-        """Get the JohnDoe object information to CLI.
-
-        Returns:
-            Json: Takes JD's __dict__ and converts to Json with indent for readability.
-        """
-        return json.dumps(self.__dict__, indent=4)
-
     @staticmethod
     def address() -> dict:
         """Assign JD's address by random choice and generation.
@@ -141,10 +134,68 @@ class JohnDoe:
 
     def generate(self) -> dict:
         return self.__dict__
+    
+    def json(self) -> json:
+        """Get the JohnDoe object information to CLI.
+
+        Returns:
+            Json: Takes JD's __dict__ and converts to Json with indent for readability.
+        """
+        return json.dumps(self.__dict__, indent=4)
+    
+    def csv(self):
+        """Export the JohnDoe object information to a CSV format.
+
+        Prints the CSV to the CLI and writes it to a file named 'johndoe.csv'.
+
+        Returns:
+            None
+        """
+
+        # Define CSV file name
+        file_name = f"johndoe_{datetime.now().strftime('%d/%m/%y_%H:%M')} (x generations).csv" #UPDATE TO self.generations when implemented
+
+        # Prepare data for CSV
+        data = {
+            "Name": self.name,
+            "Gender": self.gender,
+            "Age": self.birth['age'],
+            "Date of Birth": self.birth['dob'],
+            "Phone Number": self.phone['phone_number'],
+            "Phone Provider": self.phone['provider'],
+            "Address": f"{self.address['house_number']} {self.address['street']}, {self.address['area']}, {self.address['postcode']}",
+            "Car": self.car['description'],
+            "Bank Name": self.banking['bank'],
+            "Sort Code": self.banking['sort_code'],
+            "Account Number": self.banking['account_number'],
+            "National Insurance Number": self.gov_id['nino'],
+            "Passport Number": self.gov_id['passport']['passport_number'],
+            "Passport Expiration Year": self.gov_id['passport']['expiration_year'],
+            "NHS Number": self.gov_id['nhs_number'],
+            "Driving License": self.gov_id['driving_license']
+        }
+
+        # Write to CSV file
+        with open(file_name, mode='w', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow(data.keys())
+            writer.writerow(data.values())
+
+        # Print CSV to CLI
+        print(f"CSV Output:\n{','.join(data.keys())}\n{','.join(map(str, data.values()))}")
+        print(f"CSV file '{file_name}' has been created.")
 
 def main():
     jd = JohnDoe()
-    print(jd.json())
+    print(jd.csv())
+
+    # print(f"{jd.name} is a {jd.gender} aged {jd.birth['age']} years old, born on {jd.birth['dob']} and she lives at {jd.address['house_number']} {jd.address['street']}, {jd.address['area']}, {jd.address['postcode']}.")
+    # print(f"{jd.name} drives a {jd.car['description']}.")
+    # print(f"{jd.name.split(" ")[0]}'s phone number is {jd.phone['phone_number']} ({jd.phone['provider']}) and her bank account is with {jd.banking['bank']} (Sort Code: {jd.banking['sort_code']}, Account Number: {jd.banking['account_number']}).")
+    # print(f"{jd.name.split(" ")[0]}'s government-issued ID includes a National Insurance Number: {jd.gov_id['nino']}, Passport Number: {jd.gov_id['passport']['passport_number']} (expires in {jd.gov_id['passport']['expiration_year']}), NHS Number: {jd.gov_id['nhs_number']}, and Driving License: {jd.gov_id['driving_license']}.")
+'''
+John doe is a __ year old ___ living at ______. Her car is ___.
+'''
 
 
 if __name__ == "__main__":
