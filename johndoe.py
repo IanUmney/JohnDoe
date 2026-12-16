@@ -35,6 +35,7 @@ class JohnDoe:
         self.banking = banking.Banking().account_info
         self.gov_id = government_id.GOV_ID(
         name=self.name, birth=self.dob['dob'], gender=self.gender).generate()
+        self.list = []
 
     @staticmethod
     def gender():
@@ -136,16 +137,37 @@ class JohnDoe:
                 "postcode": postcode
                 }
 
-    def generate(self) -> dict:
-        return self.__dict__
+    def generate(self, count: int = 1) -> dict:
+
+        c = count
+        while c > 0:
+            jd =JohnDoe()
+            self.list.append(jd.__dict__)
+            # self.list.append(self.__dict__)
+            c -= 1
+
+        return self.list
     
     def json(self) -> json:
-        """Get the JohnDoe object information to CLI.
+        """Output the JohnDoe object information to a JSON file.
+
+        Writes the JSON data to a file named 'johndoe.json'.
 
         Returns:
-            Json: Takes JD's __dict__ and converts to Json with indent for readability.
+            None
         """
-        return json.dumps(self.__dict__, indent=4)
+        if not self.list:
+            print("No data to write to JSON.")
+            return
+
+        # Define JSON file name
+        file_name = f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')}.json"
+
+        # Write JSON data to file
+        with open(file_name, 'w', encoding='utf-8') as file:
+            json.dump(self.list, file, indent=4)
+
+        print(f"JSON file '{file_name}' has been created.")
     
     def csv(self):
         """Export the JohnDoe object information to a CSV format.
@@ -156,44 +178,32 @@ class JohnDoe:
             None
         """
 
-        # Define CSV file name
-        file_name = f"johndoe_{datetime.now().strftime('%d-%m-%y_%H:%M')} (x generations).csv" #UPDATE TO self.generations when implemented
+        # Define CSV file name (sanitize by replacing invalid characters)
+        file_name = f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(self.list)} generation/s).csv".replace("/", "-")
 
         # Prepare data for CSV
-        data = {
-            "Name": self.name,
-            "Gender": self.gender,
-            "Age": self.dob['age'],
-            "Date of Birth": self.dob['dob'],
-            "Phone Number": self.phone['phone_number'],
-            "Phone Provider": self.phone['provider'],
-            "Address": f"{self.address['house_number']} {self.address['street']}, {self.address['area']}, {self.address['postcode']}",
-            "Car": self.car['description'],
-            "Bank Name": self.banking['bank'],
-            "Sort Code": self.banking['sort_code'],
-            "Account Number": self.banking['account_number'],
-            "National Insurance Number": self.gov_id['nino'],
-            "Passport Number": self.gov_id['passport']['passport_number'],
-            "Passport Expiration Year": self.gov_id['passport']['expiration_year'],
-            "NHS Number": self.gov_id['nhs_number'],
-            "Driving License": self.gov_id['driving_license']
-        }
+        data = self.list
+
+        if not data:
+            print("No data to write to CSV.")
+            return
 
         # Write to CSV file
-        with open(file_name, mode='w', newline='') as file:
-            writer = csv.writer(file)
-            writer.writerow(data.keys())
-            writer.writerow(data.values())
+        with open(file_name, mode='w', newline='', encoding='utf-8') as file:
+            writer = csv.DictWriter(file, fieldnames=data[0].keys())
+            writer.writeheader()  # Write the header row
+            writer.writerows(data)  # Write all rows
 
         # Print CSV to CLI
-        print(f"CSV Output:\n{','.join(data.keys())}\n{','.join(map(str, data.values()))}")
         print(f"CSV file '{file_name}' has been created.")
 
 def main():
     jd = JohnDoe()
-    print(jd.csv())
+    # print(f"{jd.name} : {jd.gov_id['driving_license']}")
+    print(jd.generate(count=2))
+    jd.json()
 
-    # print(f"{jd.name} is a {jd.gender} aged {jd.birth['age']} years old, born on {jd.birth['dob']} and she lives at {jd.address['house_number']} {jd.address['street']}, {jd.address['area']}, {jd.address['postcode']}.")
+    # print(f"{jd.name} is a {jd.gender} aged {jddob['age']} years old, born on {jddob['dob']} and she lives at {jd.address['house_number']} {jd.address['street']}, {jd.address['area']}, {jd.address['postcode']}.")
     # print(f"{jd.name} drives a {jd.car['description']}.")
     # print(f"{jd.name.split(" ")[0]}'s phone number is {jd.phone['phone_number']} ({jd.phone['provider']}) and her bank account is with {jd.banking['bank']} (Sort Code: {jd.banking['sort_code']}, Account Number: {jd.banking['account_number']}).")
     # print(f"{jd.name.split(" ")[0]}'s government-issued ID includes a National Insurance Number: {jd.gov_id['nino']}, Passport Number: {jd.gov_id['passport']['passport_number']} (expires in {jd.gov_id['passport']['expiration_year']}), NHS Number: {jd.gov_id['nhs_number']}, and Driving License: {jd.gov_id['driving_license']}.")
