@@ -3,11 +3,14 @@ import argparse
 import random
 import string
 import json
-import re
-from src import devices, government_id, banking
+from bank import banking
+from government_id import government_id
+from src import devices
 from src import car as vehicle
 import sys
 import csv
+import os
+import subprocess
 
 profiles = []
 
@@ -141,6 +144,7 @@ class JohnDoe:
         profiles = []
         for _ in range(count):
             jd = JohnDoe()
+            print(jd.__dict__)
             profiles.append(jd.__dict__)
         return profiles 
     
@@ -157,13 +161,26 @@ class JohnDoe:
             return
 
         # Define JSON file name
-        file_name = f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')}.json"
+        directory = "exports/json"
+        try:
+            os.makedirs(directory, exist_ok=True)  # Ensure the directory exists
+            file_name = f"{directory}/johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(profiles)} generation/s).json"
 
-        # Write JSON data to file
-        with open(file_name, 'w', encoding='utf-8') as file:
-            json.dump(profiles, file, indent=4)
+            # Write JSON data to file
+            with open(file_name, 'w', encoding='utf-8') as file:
+                json.dump(profiles, file, indent=4)
 
-        print(f"JSON file '{file_name}' has been created.")
+            print(f"JSON file '{file_name}' has been created.")
+
+            # Open the file
+            if sys.platform == "win32":
+                os.startfile(file_name)
+            elif sys.platform == "darwin":
+                subprocess.run(["open", file_name])
+            else:
+                subprocess.run(["xdg-open", file_name])
+        except FileNotFoundError as e:
+            print(f"Error: {e}")
     
     def csv(self):
         """Export the JohnDoe object information to a CSV format.
@@ -175,7 +192,8 @@ class JohnDoe:
         """
 
         # Define CSV file name (sanitize by replacing invalid characters)
-        file_name = f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(profiles)} generation/s).csv".replace("/", "-")
+        directory = "exports/csv"
+        file_name = f"{directory}/johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(profiles)} generation/s).csv"
 
         # Prepare data for CSV
         data = profiles
@@ -195,11 +213,11 @@ class JohnDoe:
 
 def main():
     jd = JohnDoe()
-    profiles = jd.generate(count=21) 
+    profiles = jd.generate(count=1) 
 
-    for profile in profiles:
-        print(json.dumps(profile, indent=4)) 
-
+    # for profile in profiles:
+    #     print(json.dumps(profile, indent=4)) 
+    jd.json()
     jd.csv()
 
 if __name__ == "__main__":
