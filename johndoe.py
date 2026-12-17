@@ -3,8 +3,8 @@ import argparse
 import random
 import string
 import json
-from bank import banking
-from government_id import government_id
+from src.bank import banking
+from src.government_id import government_id
 from src import devices
 from src import car as vehicle
 import sys
@@ -120,13 +120,13 @@ class JohnDoe:
         house_number = random.randint(1, 500)
 
         # Get random street name
-        with open(f"./src/addresses/streets.txt", "r") as street_file:
+        with open(f"./src/address/streets.txt", "r") as street_file:
             line = street_file.readlines()
             random_line = random.choice(line)
             street = random_line.strip()
 
         # Get random postcode and area
-        with open(f"./src/addresses/postcodes.txt") as file:
+        with open(f"./src/address/postcodes.txt") as file:
             line = file.readlines()
             random_line = random.choice(line)
 
