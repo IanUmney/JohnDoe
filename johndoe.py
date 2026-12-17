@@ -11,6 +11,10 @@ import sys
 import csv
 import os
 import subprocess
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+EXPORT_DIR = BASE_DIR / "exports"
 
 profiles = []
 
@@ -160,11 +164,27 @@ class JohnDoe:
             print("No data to write to JSON.")
             return
 
-        # Define JSON file name
-        directory = "exports/json"
+        try:
+            directory = EXPORT_DIR / "json"
+            directory.mkdir(parents=True, exist_ok=True)
+            file_name = (
+            directory /
+            f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} "
+            f"({len(profiles)} generation/s).json"
+        )
+
+            with file_name.open("w", encoding="utf-8") as file:
+                json.dump(profiles, file, indent=4)
+
+            print(f"JSON file '{file_name}' has been created.")
+
+        except OSError as e:
+            print(f"Export failed: {e}")
+
+
         try:
             os.makedirs(directory, exist_ok=True)  # Ensure the directory exists
-            file_name = f"{directory}/johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(profiles)} generation/s).json"
+            file_name = f"{directory}/johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(profiles)} generations).json"
 
             # Write JSON data to file
             with open(file_name, 'w', encoding='utf-8') as file:
@@ -191,10 +211,10 @@ class JohnDoe:
             None
         """
 
-        # Define CSV file name (sanitize by replacing invalid characters)
-        directory = "exports/csv"
-        file_name = f"{directory}/johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(profiles)} generation/s).csv"
+        directory = EXPORT_DIR / "csv"
+        directory.mkdir(parents=True, exist_ok=True)
 
+        file_name = directory / (f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')}({len(profiles)} generations).csv")
         # Prepare data for CSV
         data = profiles
 
