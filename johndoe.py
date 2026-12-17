@@ -9,7 +9,7 @@ from src import car as vehicle
 import sys
 import csv
 
-
+profiles = []
 
 class JohnDoe:
 
@@ -35,7 +35,6 @@ class JohnDoe:
         self.banking = banking.Banking().account_info
         self.gov_id = government_id.GOV_ID(
         name=self.name, birth=self.dob['dob'], gender=self.gender).generate()
-        self.list = []
 
     @staticmethod
     def gender():
@@ -86,16 +85,16 @@ class JohnDoe:
         }
         age_range = random.choices(list(AGE_WEIGHTS.keys()), weights=list(AGE_WEIGHTS.values()))[0]
         min = age_range.split("-")[0]
-        max = age_range.split("-")[1] if "+" not in age_range else 126
+        max = age_range.split("-")[1] if "-" in age_range else 126
 
-        AGE = random.randint(int(min), int(max)) #Generated age
+        AGE = random.randint(int(min), int(max)) 
 
         curr_year = datetime.now().year
         curr_month = datetime.now().month
 
         birth_year = curr_year - AGE
         birth_month = random.randint(1, curr_month)
-        birth_day = random.randint(1, 28)  # To avoid invalid dates
+        birth_day = random.randint(1, 28)
 
         r = {'age': AGE, "dob": f"{birth_day}/{birth_month}/{birth_year}"}
         
@@ -138,15 +137,12 @@ class JohnDoe:
                 }
 
     def generate(self, count: int = 1) -> dict:
-
-        c = count
-        while c > 0:
-            jd =JohnDoe()
-            self.list.append(jd.__dict__)
-            # self.list.append(self.__dict__)
-            c -= 1
-
-        return self.list
+        global profiles 
+        profiles = []
+        for _ in range(count):
+            jd = JohnDoe()
+            profiles.append(jd.__dict__)
+        return profiles 
     
     def json(self) -> json:
         """Output the JohnDoe object information to a JSON file.
@@ -156,7 +152,7 @@ class JohnDoe:
         Returns:
             None
         """
-        if not self.list:
+        if not profiles:
             print("No data to write to JSON.")
             return
 
@@ -165,7 +161,7 @@ class JohnDoe:
 
         # Write JSON data to file
         with open(file_name, 'w', encoding='utf-8') as file:
-            json.dump(self.list, file, indent=4)
+            json.dump(profiles, file, indent=4)
 
         print(f"JSON file '{file_name}' has been created.")
     
@@ -179,10 +175,10 @@ class JohnDoe:
         """
 
         # Define CSV file name (sanitize by replacing invalid characters)
-        file_name = f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(self.list)} generation/s).csv".replace("/", "-")
+        file_name = f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(profiles)} generation/s).csv".replace("/", "-")
 
         # Prepare data for CSV
-        data = self.list
+        data = profiles
 
         if not data:
             print("No data to write to CSV.")
@@ -191,26 +187,20 @@ class JohnDoe:
         # Write to CSV file
         with open(file_name, mode='w', newline='', encoding='utf-8') as file:
             writer = csv.DictWriter(file, fieldnames=data[0].keys())
-            writer.writeheader()  # Write the header row
-            writer.writerows(data)  # Write all rows
+            writer.writeheader() 
+            writer.writerows(data) 
 
         # Print CSV to CLI
         print(f"CSV file '{file_name}' has been created.")
 
 def main():
     jd = JohnDoe()
-    # print(f"{jd.name} : {jd.gov_id['driving_license']}")
-    print(jd.generate(count=2))
-    jd.json()
+    profiles = jd.generate(count=21) 
 
-    # print(f"{jd.name} is a {jd.gender} aged {jddob['age']} years old, born on {jddob['dob']} and she lives at {jd.address['house_number']} {jd.address['street']}, {jd.address['area']}, {jd.address['postcode']}.")
-    # print(f"{jd.name} drives a {jd.car['description']}.")
-    # print(f"{jd.name.split(" ")[0]}'s phone number is {jd.phone['phone_number']} ({jd.phone['provider']}) and her bank account is with {jd.banking['bank']} (Sort Code: {jd.banking['sort_code']}, Account Number: {jd.banking['account_number']}).")
-    # print(f"{jd.name.split(" ")[0]}'s government-issued ID includes a National Insurance Number: {jd.gov_id['nino']}, Passport Number: {jd.gov_id['passport']['passport_number']} (expires in {jd.gov_id['passport']['expiration_year']}), NHS Number: {jd.gov_id['nhs_number']}, and Driving License: {jd.gov_id['driving_license']}.")
-'''
-John doe is a __ year old ___ living at ______. Her car is ___.
-'''
+    for profile in profiles:
+        print(json.dumps(profile, indent=4)) 
 
+    jd.csv()
 
 if __name__ == "__main__":
     main()
