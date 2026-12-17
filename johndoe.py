@@ -3,15 +3,14 @@ import argparse
 import random
 import string
 import json
-from src.bank import banking
-from src.government_id import government_id
-from src import devices
-from src import car as vehicle
-import sys
 import csv
 import os
 import subprocess
 from pathlib import Path
+import sys
+
+
+from src import *
 
 BASE_DIR = Path(__file__).resolve().parent
 EXPORT_DIR = BASE_DIR / "exports"
@@ -33,47 +32,15 @@ class JohnDoe:
         - docs (bool): Whether to generate identity documents.
          """
 
-        self.gender = self.gender()  # Must be first as self.name relies on gender (m\f)
-        self.name = self.name()
+        self.gender = Gender().gender
+        # self.gender = Gender # Must be first as self.name relies on gender (m\f)
+        self.name = Name(self.gender).name
         self.dob = self.dob(self)
-        self.phone = devices.Phone().generate()
+        self.phone = Phone().generate()
         self.address = self.address()
-        self.car = vehicle.Car(self.address['postcode']).generate()
-        self.banking = banking.Banking().account_info
-        self.gov_id = government_id.GOV_ID(
-        name=self.name, birth=self.dob['dob'], gender=self.gender).generate()
-
-    @staticmethod
-    def gender():
-        """
-        Assign JD's gender by randomly generating one.
-        """
-        _rand_int = random.randint(1, 999)
-        if _rand_int % 2 == 0:
-            return "male"
-        else:
-            return "female"
-
-    def name(self) -> str:
-        """Generates Doe's name based on gender and random choice of first and last names."""
-        def random_firstname():
-            with open(f"./src/names/{self.gender}.txt") as forename_file:
-                _line = forename_file.readlines()
-                _random_firstname = random.choice(_line).strip()
-                return _random_firstname
-
-        def random_initial():
-            i = random.choice(string.ascii_uppercase)
-            return i
-
-        def random_surname():
-            with open(f"./src/names/surnames.txt") as surname_file:
-                _line = surname_file.readlines()
-                _random_surname = random.choice(_line).strip()
-                return _random_surname
-            
-        generated_name = f"{random_firstname()} {random_initial()} {random_surname()}"
-        return generated_name
+        self.car = Car(self.address['postcode']).generate()
+        self.banking = Banking().account_info
+        self.gov_id = GOV_ID(name=self.name, birth=self.dob['dob'], gender=self.gender).generate()    
 
     @staticmethod
     def dob(self) -> dict:
@@ -94,7 +61,7 @@ class JohnDoe:
         min = age_range.split("-")[0]
         max = age_range.split("-")[1] if "-" in age_range else 126
 
-        AGE = random.randint(int(min), int(max)) 
+        AGE = random.randint(int(min.strip("+")), int(max)) 
 
         curr_year = datetime.now().year
         curr_month = datetime.now().month
@@ -143,14 +110,22 @@ class JohnDoe:
                 "postcode": postcode
                 }
 
-    def generate(self, count: int = 1) -> dict:
-        global profiles 
+    def generate(self, count: int = 1) -> list:
+        global profiles
         profiles = []
         for _ in range(count):
-            jd = JohnDoe()
-            print(jd.__dict__)
-            profiles.append(jd.__dict__)
-        return profiles 
+            jd = {
+                "gender": self.gender,
+                "name": self.name,
+                "dob": self.dob,
+                "phone": self.phone,
+                "address": self.address,
+                "car": self.car,
+                "banking": self.banking,
+                "gov_id": self.gov_id
+            }
+            profiles.append(jd)
+        return profiles
     
     def json(self) -> json:
         """Output the JohnDoe object information to a JSON file.
@@ -167,11 +142,8 @@ class JohnDoe:
         try:
             directory = EXPORT_DIR / "json"
             directory.mkdir(parents=True, exist_ok=True)
-            file_name = (
-            directory /
-            f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} "
-            f"({len(profiles)} generation/s).json"
-        )
+            file_name = directory / (f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(profiles)} generations).json")
+            json.dumps(profiles, indent=4)  # Pretty-print JSON to CLI
 
             with file_name.open("w", encoding="utf-8") as file:
                 json.dump(profiles, file, indent=4)
@@ -180,27 +152,6 @@ class JohnDoe:
 
         except OSError as e:
             print(f"Export failed: {e}")
-
-
-        try:
-            os.makedirs(directory, exist_ok=True)  # Ensure the directory exists
-            file_name = f"{directory}/johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')} ({len(profiles)} generations).json"
-
-            # Write JSON data to file
-            with open(file_name, 'w', encoding='utf-8') as file:
-                json.dump(profiles, file, indent=4)
-
-            print(f"JSON file '{file_name}' has been created.")
-
-            # Open the file
-            if sys.platform == "win32":
-                os.startfile(file_name)
-            elif sys.platform == "darwin":
-                subprocess.run(["open", file_name])
-            else:
-                subprocess.run(["xdg-open", file_name])
-        except FileNotFoundError as e:
-            print(f"Error: {e}")
     
     def csv(self):
         """Export the JohnDoe object information to a CSV format.
@@ -211,34 +162,32 @@ class JohnDoe:
             None
         """
 
-        directory = EXPORT_DIR / "csv"
-        directory.mkdir(parents=True, exist_ok=True)
-
-        file_name = directory / (f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')}({len(profiles)} generations).csv")
-        # Prepare data for CSV
-        data = profiles
-
-        if not data:
+        if not profiles:
             print("No data to write to CSV.")
             return
 
-        # Write to CSV file
-        with open(file_name, mode='w', newline='', encoding='utf-8') as file:
-            writer = csv.DictWriter(file, fieldnames=data[0].keys())
-            writer.writeheader() 
-            writer.writerows(data) 
+        directory = EXPORT_DIR / "csv"
+        directory.mkdir(parents=True, exist_ok=True)
+        file_name = directory / (f"johndoe_{datetime.now().strftime('%d-%m-%y_%H-%M')}({len(profiles)} generations).csv")
 
-        # Print CSV to CLI
+        with open(file_name, mode='w', newline='', encoding='utf-8') as file:
+            writer = csv.DictWriter(file, fieldnames=profiles[0].keys())
+            writer.writeheader() 
+            writer.writerows(profiles) 
+
+        
         print(f"CSV file '{file_name}' has been created.")
 
 def main():
-    jd = JohnDoe()
-    profiles = jd.generate(count=1) 
+    jd = JohnDoe().generate()
+    # profiles = jd.generate(count=1)
+    # json.dumps(jd, indent=4)  # Pretty-print JSON to CLI)
+    import pprint
+    # pprint.pprint(jd)
+    print(jd)
 
-    # for profile in profiles:
-    #     print(json.dumps(profile, indent=4)) 
-    jd.json()
-    jd.csv()
+    # jd.json()
+    # jd.csv()
 
 if __name__ == "__main__":
     main()

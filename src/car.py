@@ -255,6 +255,7 @@ class Car:
         self.year = random.randint(self.car["min_year"], self.car["max_year"])
         self.vin = self.generate_vin()
         self.plate = self.generate_plate(postcode)
+        self.colour = self.generate_colour()
 
         self.generate()
 
@@ -297,10 +298,15 @@ class Car:
         year_code = random.choice(string.ascii_uppercase) #CHANGE THIS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         serial_number = ''.join(random.choices(string.digits, k=6))
         return f"{self.wmi}{self.vds}{year_code}{self.plant}{serial_number}"
+    
+    def generate_colour(self) -> str:
+        """Generates a random colour for the car."""
+        colours = ["Red", "Blue", "Green", "Black", "White", "Silver", "Grey", "Yellow", "Orange", "Purple"]
+        return random.choice(colours)
 
     def generate(self) -> dict:
         return {
-            "description": f"{self.year} {self.make} {self.model}. Registration: {self.plate}. VIN: {self.vin}",
+            "colour": self.colour,
             "make": self.make,
             "model": self.model,
             "category": self.category,
@@ -311,5 +317,5 @@ class Car:
 
     
 if __name__ == "__main__":
-    car = Car("SW1A 1AA").generate()
+    car = Car().generate()
     print(car)

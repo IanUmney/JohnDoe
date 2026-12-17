@@ -62,7 +62,7 @@ class Phone:
                     entries.append((prefix, provider))
         return entries
 
-    def _generate_phone_number(self) -> tuple[str, str]:
+    def _generate_phone_number(self) -> string:
             prefix, provider = random.choice(self._prefixes)
             remaining = max(0, 11 - len(prefix))
             suffix = "".join(str(random.randint(0, 9)) for _ in range(remaining))
@@ -119,7 +119,7 @@ class Phone:
 
         return {
             "phone_number": phone_number,
-            "provider": provider,
+            "provider": str(provider),
             "brand": chosen_brand,
             "model": chosen_model,
             "imei": self._generate_imei(tac),
