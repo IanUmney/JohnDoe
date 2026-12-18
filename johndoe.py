@@ -116,13 +116,55 @@ class JohnDoe:
         for _ in range(count):
             jd = {
                 "gender": self.gender,
-                "name": self.name,
-                "dob": self.dob,
-                "phone": self.phone,
-                "address": self.address,
-                "car": self.car,
-                "banking": self.banking,
-                "gov_id": self.gov_id
+                # "fullname": self.name,
+                "firstname": self.name.split()[0],
+                "middle_initial": self.name.split()[1] if len(self.name.split()) > 2 else "",
+                "surname": self.name.split()[-1],
+                "dob": self.dob['dob'],
+                "age": self.dob['age'],
+                # "phone": self.phone,
+                # phone details
+                "phone_number": self.phone['phone_number'],
+                "phone_brand": self.phone['brand'],
+                "phone_model": self.phone['model'],
+                "phone_provider": self.phone['provider'],
+                "phone_imei": self.phone['imei'],
+                "phone_mac_address": self.phone['mac_address'],
+                "phone_serial_number": self.phone['serial_number'],
+                # "address": self.address,
+                # address details
+                "home_number": self.address['house_number'],
+                "home_street": self.address['street'],
+                "home_area": self.address['area'],
+                "home_postcode": self.address['postcode'],
+
+                # "car": self.car,
+                # car details
+                "car_make": self.car['make'],
+                "car_model": self.car['model'],
+                "car_year": self.car['year'], 
+                "car_colour": self.car['colour'],
+                "car_plate": self.car['plate'],
+                "car_vin": self.car['vin'],
+                "car_category": self.car['category'],
+
+                # "banking": self.banking,
+                # banking details
+                "bank_name": self.banking['bank'],
+                "bank_account_number": self.banking['account_number'],
+                "bank_sort_code": self.banking['sort_code'],
+
+                # "gov_id": self.gov_id
+                # government ID details
+                "nino": self.gov_id['nino'],
+                "passport_number": self.gov_id['passport']['passport_number'],
+                "passport_expiry": self.gov_id['passport']['expiration_year'],
+                "passport_country_code": self.gov_id['passport']['country_code'],
+
+                "driving_license_number": self.gov_id['driving_license'],
+
+                "nhs_number": self.gov_id['nhs_number'],
+
             }
             profiles.append(jd)
         return profiles
@@ -179,15 +221,9 @@ class JohnDoe:
         print(f"CSV file '{file_name}' has been created.")
 
 def main():
-    jd = JohnDoe().generate()
-    # profiles = jd.generate(count=1)
-    # json.dumps(jd, indent=4)  # Pretty-print JSON to CLI)
-    import pprint
-    # pprint.pprint(jd)
-    print(jd)
-
-    # jd.json()
-    # jd.csv()
+    jd = JohnDoe()
+    print(jd.generate())
+    
 
 if __name__ == "__main__":
     main()
